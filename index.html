@@ -57,7 +57,7 @@ nav{
   border-bottom:1px solid transparent;
 }
 nav.scrolled{background:var(--bg);border-bottom:1px solid var(--line)}
-.logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;letter-spacing:.06em;font-weight:500}
+.logo{display:flex;align-items:center}.logo img{height:44px;width:auto;display:block}
 .nav-links{display:flex;gap:2.2rem;align-items:center}
 .nav-links a{position:relative;font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;padding:.2rem 0}
 .nav-links a::after{
@@ -141,8 +141,10 @@ section{padding:clamp(5rem,12vw,9rem) clamp(1.2rem,5vw,4rem)}
 .service .s-name{font-size:clamp(1.4rem,3.5vw,2.4rem);font-weight:300;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .service:hover .s-name{transform:translateX(14px)}
 
-.contact-wrap{max-width:760px;margin:0 auto;text-align:center}
-form{margin-top:clamp(2.5rem,6vw,3.5rem);text-align:left}
+.contact-wrap{max-width:1100px;margin:0 auto}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(3rem,8vw,7rem);align-items:start;margin-top:clamp(2.5rem,6vw,4rem)}
+.contact-left .sec-head-inline{margin-bottom:0}
+form{text-align:left}
 .field{position:relative;margin-bottom:2.4rem}
 .field input,.field textarea{
   width:100%;background:none;border:none;border-bottom:1px solid var(--line);
@@ -154,16 +156,22 @@ form{margin-top:clamp(2.5rem,6vw,3.5rem);text-align:left}
 form .btn{margin-top:.5rem}
 .form-msg{margin-top:1.4rem;color:var(--taupe);font-size:.95rem;opacity:0;transition:opacity .5s ease;letter-spacing:.05em}
 .form-msg.show{opacity:1}
-.contact-info{margin-top:clamp(3rem,7vw,4.5rem);display:flex;flex-direction:column;gap:1rem;align-items:center}
-.contact-info .email{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:300;position:relative}
+.contact-info{display:flex;flex-direction:column;gap:2.2rem;padding-top:.4rem}
+.contact-info .c-label{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--taupe);margin-bottom:.5rem}
+.contact-info .email{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:300;position:relative;display:inline-block}
 .contact-info .email::after{content:'';position:absolute;left:0;bottom:2px;width:0;height:1px;background:var(--ink);transition:width .4s ease}
 .contact-info .email:hover::after{width:100%}
-.contact-info .meta{display:flex;gap:1.4rem;align-items:center;font-size:.85rem;letter-spacing:.12em;color:var(--ink-soft)}
-.contact-info .meta a{position:relative}
-.contact-info .meta a:hover{color:var(--ink)}
+.ig-link{display:inline-flex;align-items:center;gap:.9rem;border:1px solid var(--line);padding:1rem 1.4rem;font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);position:relative;overflow:hidden;transition:color .4s ease}
+.ig-link::before{content:'';position:absolute;inset:0;background:var(--ink);transform:translateY(101%);transition:transform .5s cubic-bezier(.22,1,.36,1);z-index:0}
+.ig-link:hover{color:var(--bg)}
+.ig-link:hover::before{transform:translateY(0)}
+.ig-link svg,.ig-link span{position:relative;z-index:1}
+.ig-link .ig-arrow{font-size:1rem;opacity:.6;transition:opacity .3s ease,transform .3s ease}
+.ig-link:hover .ig-arrow{opacity:1;transform:translateX(4px)}
+@media(max-width:768px){.contact-grid{grid-template-columns:1fr}}
 
 footer{padding:2.6rem clamp(1.2rem,5vw,4rem);display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);font-size:.8rem;letter-spacing:.12em;color:var(--ink-soft)}
-footer .logo{font-size:1.2rem;color:var(--ink)}
+footer .logo img{height:32px;width:auto}
 
 .lb{position:fixed;inset:0;z-index:200;background:rgba(40,36,30,.92);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
 .lb.open{opacity:1;visibility:visible}
@@ -201,7 +209,7 @@ footer .logo{font-size:1.2rem;color:var(--ink)}
 <body>
 
 <nav id="nav">
-  <a href="#hero" class="logo">ivviz_ual</a>
+  <a href="#hero" class="logo"><img src="logo.png" alt="ivviz_ual"></a>
   <div class="nav-links" id="navLinks">
     <a href="#about" data-pl="O mnie" data-en="About">O mnie</a>
     <a href="#projects" data-pl="Realizacje" data-en="Projects">Realizacje</a>
@@ -268,25 +276,36 @@ footer .logo{font-size:1.2rem;color:var(--ink)}
   <div class="contact-wrap">
     <p class="overline anim" data-pl="Kontakt" data-en="Contact">Kontakt</p>
     <h2 class="section-title anim" data-pl="Kontakt" data-en="Contact">Kontakt</h2>
-    <form id="contactForm" novalidate>
-      <div class="field"><input type="text" data-pl-ph="Imię" data-en-ph="Name" placeholder="Imię"></div>
-      <div class="field"><input type="email" data-pl-ph="Email" data-en-ph="Email" placeholder="Email"></div>
-      <div class="field"><textarea rows="3" data-pl-ph="Wiadomość" data-en-ph="Message" placeholder="Wiadomość"></textarea></div>
-      <button type="submit" class="btn"><span data-pl="Wyślij" data-en="Send">Wyślij</span></button>
-      <p class="form-msg" id="formMsg" data-pl="Dziękuję, wiadomość wysłana" data-en="Thank you, message sent">Dziękuję, wiadomość wysłana</p>
-    </form>
-    <div class="contact-info">
-      <a class="email" href="mailto:ivannaambrozyak@gmail.com">ivannaambrozyak@gmail.com</a>
-      <div class="meta">
-        <a href="https://www.instagram.com/ivviz_ual" target="_blank" rel="noopener">Instagram</a>
-        <span class="blurred">+48 000 000 000</span>
+    <div class="contact-grid">
+      <div class="contact-left">
+        <form id="contactForm" novalidate>
+          <div class="field"><input type="text" data-pl-ph="Imię" data-en-ph="Name" placeholder="Imię"></div>
+          <div class="field"><input type="email" data-pl-ph="Email" data-en-ph="Email" placeholder="Email"></div>
+          <div class="field"><textarea rows="3" data-pl-ph="Wiadomość" data-en-ph="Message" placeholder="Wiadomość"></textarea></div>
+          <button type="submit" class="btn"><span data-pl="Wyślij" data-en="Send">Wyślij</span></button>
+          <p class="form-msg" id="formMsg" data-pl="Dziękuję, wiadomość wysłana" data-en="Thank you, message sent">Dziękuję, wiadomość wysłana</p>
+        </form>
+      </div>
+      <div class="contact-info anim">
+        <div>
+          <p class="c-label" data-pl="E-mail" data-en="E-mail">E-mail</p>
+          <a class="email" href="mailto:ivannaambrozyak@gmail.com">ivannaambrozyak@gmail.com</a>
+        </div>
+        <div>
+          <p class="c-label" data-pl="Obserwuj" data-en="Follow">Obserwuj</p>
+          <a class="ig-link" href="https://www.instagram.com/ivviz_ual" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor" stroke="none"/></svg>
+            <span data-pl="Otwórz Instagram" data-en="Open Instagram">Otwórz Instagram</span>
+            <span class="ig-arrow">→</span>
+          </a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <footer>
-  <span class="logo">ivviz_ual</span>
+  <span class="logo"><img src="logo.png" alt="ivviz_ual"></span>
   <span>© 2026</span>
 </footer>
 
