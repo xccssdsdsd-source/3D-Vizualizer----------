@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ivviz_ual — Studio wizualizacji 3D</title>
+<link rel="icon" href="logo.png">
+<meta property="og:image" content="logo.png">
+<meta property="og:title" content="ivviz_ual — Studio wizualizacji 3D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4EEE3;
+  --bg-2:#EAE0D0;
+  --ink:#3A332C;
+  --ink-soft:#6E6458;
+  --taupe:#A8927A;
+  --line:#D8CCB8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  line-height:1.7;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.display{font-family:'Cormorant Garamond',serif;font-weight:300;line-height:1.05}
+.overline{
+  font-size:.72rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:var(--taupe);
+  font-weight:400;
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+  font-size:clamp(2.4rem,6vw,4.6rem);
+  letter-spacing:.01em;
+  margin-top:.4rem;
+}
+.blurred{filter:blur(7px);user-select:none;pointer-events:none}
+
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.4rem clamp(1.2rem,5vw,4rem);
+  transition:background .5s ease,border-color .5s ease;
+  border-bottom:1px solid transparent;
+}
+nav.scrolled{background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.5rem;letter-spacing:.06em;font-weight:500}
+.nav-links{display:flex;gap:2.2rem;align-items:center}
+.nav-links a{position:relative;font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;padding:.2rem 0}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:-2px;width:0;height:1px;
+  background:var(--ink);transition:width .4s cubic-bezier(.22,1,.36,1);
+}
+.nav-links a:hover::after,.nav-links a:focus-visible::after{width:100%}
+.lang{display:flex;align-items:center;gap:.5rem;font-size:.8rem;letter-spacing:.1em}
+.lang button{
+  background:none;border:none;cursor:pointer;color:var(--ink-soft);
+  font-family:inherit;font-size:.8rem;letter-spacing:.1em;padding:.4rem;
+  transition:color .3s ease;min-height:44px;
+}
+.lang button.active{color:var(--ink);font-weight:500}
+.lang span{color:var(--line)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;width:44px;height:44px;flex-direction:column;justify-content:center;gap:5px}
+.hamburger span{display:block;width:24px;height:1px;background:var(--ink);transition:transform .4s ease,opacity .3s ease}
+.hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+.btn{
+  display:inline-block;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:1rem 2.2rem;border:1px solid var(--ink);color:var(--ink);cursor:pointer;
+  background:none;font-family:inherit;position:relative;overflow:hidden;
+  transition:color .5s ease;min-height:44px;
+}
+.btn span{position:relative;z-index:2}
+.btn::before{
+  content:'';position:absolute;inset:0;background:var(--ink);
+  transform:translateY(101%);transition:transform .5s cubic-bezier(.22,1,.36,1);z-index:1;
+}
+.btn:hover{color:var(--bg)}
+.btn:hover::before{transform:translateY(0)}
+.btn:focus-visible{outline:2px solid var(--taupe);outline-offset:3px}
+
+section{padding:clamp(5rem,12vw,9rem) clamp(1.2rem,5vw,4rem)}
+.bg-2{background:var(--bg-2)}
+
+#hero{
+  height:100vh;min-height:600px;padding:0;position:relative;
+  display:flex;align-items:center;overflow:hidden;
+}
+.hero-img-wrap{position:absolute;inset:0;z-index:0;overflow:hidden}
+.hero-img-wrap img{width:100%;height:120%;object-fit:cover;will-change:transform}
+.hero-img-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(244,238,227,.92) 0%,rgba(244,238,227,.6) 45%,rgba(244,238,227,.15) 100%)}
+.hero-inner{position:relative;z-index:2;padding:0 clamp(1.2rem,5vw,4rem);max-width:1100px}
+.hero-title{font-size:clamp(2.8rem,8vw,6.5rem);margin:1.2rem 0 1.6rem;max-width:14ch}
+.hero-sub{font-size:clamp(1rem,2vw,1.25rem);color:var(--ink-soft);max-width:42ch;margin-bottom:2.6rem}
+.reveal-line{display:block;overflow:hidden}
+.reveal-line>*{display:block}
+.scroll-cue{position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.scroll-cue span{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--ink-soft)}
+.scroll-cue i{width:1px;height:46px;background:var(--line);position:relative;overflow:hidden}
+.scroll-cue i::after{content:'';position:absolute;top:-50%;left:0;width:100%;height:50%;background:var(--ink);animation:cue 2s infinite}
+@keyframes cue{0%{top:-50%}60%,100%{top:100%}}
+
+.about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(2rem,6vw,5rem);align-items:center;max-width:1200px;margin:0 auto}
+.about-text p{font-size:clamp(1.05rem,2vw,1.35rem);color:var(--ink-soft);margin-top:1.6rem;font-weight:300}
+.about-img img{width:100%;aspect-ratio:3/4;object-fit:cover}
+
+.sec-head{max-width:1300px;margin:0 auto clamp(2.5rem,6vw,4.5rem)}
+.proj-grid{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(1rem,2.5vw,2rem)}
+.proj{position:relative;overflow:hidden;cursor:pointer;background:var(--bg-2)}
+.proj img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.22,1,.36,1);will-change:transform}
+.proj::after{content:'';position:absolute;inset:0;background:var(--ink);opacity:0;transition:opacity .6s ease}
+.proj:hover img{transform:scale(1.04)}
+.proj:hover::after{opacity:.12}
+.proj .num{position:absolute;top:1rem;left:1.1rem;z-index:2;font-size:.7rem;letter-spacing:.2em;color:var(--bg);mix-blend-mode:difference}
+.proj:focus-visible{outline:2px solid var(--taupe);outline-offset:3px}
+.p1{grid-column:span 7;aspect-ratio:16/10}
+.p2{grid-column:span 5;aspect-ratio:3/4}
+.p3{grid-column:span 5;aspect-ratio:4/5}
+.p4{grid-column:span 7;aspect-ratio:16/11}
+.p5{grid-column:span 12;aspect-ratio:21/9}
+
+.services{max-width:1100px;margin:0 auto}
+.service{display:flex;align-items:baseline;gap:clamp(1.5rem,4vw,3.5rem);padding:clamp(1.8rem,4vw,2.6rem) 0;border-top:1px solid var(--line)}
+.service:last-child{border-bottom:1px solid var(--line)}
+.service .s-num{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,3.4rem);color:var(--taupe);font-weight:300;min-width:2ch}
+.service .s-name{font-size:clamp(1.4rem,3.5vw,2.4rem);font-weight:300;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.service:hover .s-name{transform:translateX(14px)}
+
+.contact-wrap{max-width:760px;margin:0 auto;text-align:center}
+form{margin-top:clamp(2.5rem,6vw,3.5rem);text-align:left}
+.field{position:relative;margin-bottom:2.4rem}
+.field input,.field textarea{
+  width:100%;background:none;border:none;border-bottom:1px solid var(--line);
+  padding:.9rem 0;font-family:inherit;font-size:1.05rem;color:var(--ink);font-weight:300;
+  transition:border-color .4s ease;resize:none;
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--ink-soft);opacity:.7}
+.field input:focus,.field textarea:focus{outline:none;border-bottom-color:var(--taupe)}
+form .btn{margin-top:.5rem}
+.form-msg{margin-top:1.4rem;color:var(--taupe);font-size:.95rem;opacity:0;transition:opacity .5s ease;letter-spacing:.05em}
+.form-msg.show{opacity:1}
+.contact-info{margin-top:clamp(3rem,7vw,4.5rem);display:flex;flex-direction:column;gap:1rem;align-items:center}
+.contact-info .email{font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:300;position:relative}
+.contact-info .email::after{content:'';position:absolute;left:0;bottom:2px;width:0;height:1px;background:var(--ink);transition:width .4s ease}
+.contact-info .email:hover::after{width:100%}
+.contact-info .meta{display:flex;gap:1.4rem;align-items:center;font-size:.85rem;letter-spacing:.12em;color:var(--ink-soft)}
+.contact-info .meta a{position:relative}
+.contact-info .meta a:hover{color:var(--ink)}
+
+footer{padding:2.6rem clamp(1.2rem,5vw,4rem);display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);font-size:.8rem;letter-spacing:.12em;color:var(--ink-soft)}
+footer .logo{font-size:1.2rem;color:var(--ink)}
+
+.lb{position:fixed;inset:0;z-index:200;background:rgba(40,36,30,.92);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+.lb.open{opacity:1;visibility:visible}
+.lb img{max-width:90vw;max-height:90vh;object-fit:contain;transform:scale(.92);transition:transform .5s cubic-bezier(.22,1,.36,1);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.lb.open img{transform:scale(1)}
+.lb-close{position:absolute;top:1.2rem;right:1.4rem;width:56px;height:56px;border:none;background:none;cursor:pointer;color:#F4EEE3;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border:none;background:none;cursor:pointer;color:#F4EEE3;font-size:2rem;opacity:.7;transition:opacity .3s}
+.lb-nav:hover{opacity:1}
+.lb-prev{left:.6rem}.lb-next{right:.6rem}
+
+.anim{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
+.anim.in{opacity:1;transform:none}
+
+@media(max-width:768px){
+  .nav-links{
+    position:fixed;top:0;right:0;width:75%;max-width:300px;height:100vh;
+    background:var(--bg);flex-direction:column;justify-content:center;gap:2rem;
+    transform:translateX(100%);transition:transform .5s cubic-bezier(.22,1,.36,1);
+    border-left:1px solid var(--line);
+  }
+  .nav-links.open{transform:translateX(0)}
+  .nav-links a{font-size:1rem}
+  .hamburger{display:flex}
+  .about-grid{grid-template-columns:1fr}
+  .about-img{order:-1}
+  .about-img img{aspect-ratio:4/3}
+  .proj-grid{grid-template-columns:1fr;gap:1.2rem}
+  .p1,.p2,.p3,.p4,.p5{grid-column:span 1;aspect-ratio:4/3}
+  .hero-img-wrap::after{background:linear-gradient(180deg,rgba(244,238,227,.55) 0%,rgba(244,238,227,.8) 100%)}
+  .hero-img-wrap img{height:100%}
+  .lb-nav{width:48px;height:48px}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#hero" class="logo">ivviz_ual</a>
+  <div class="nav-links" id="navLinks">
+    <a href="#about" data-pl="O mnie" data-en="About">O mnie</a>
+    <a href="#projects" data-pl="Realizacje" data-en="Projects">Realizacje</a>
+    <a href="#services" data-pl="Usługi" data-en="Services">Usługi</a>
+    <a href="#contact" data-pl="Kontakt" data-en="Contact">Kontakt</a>
+  </div>
+  <div class="lang">
+    <button class="lang-pl active" onclick="setLang('pl')">PL</button>
+    <span>/</span>
+    <button class="lang-en" onclick="setLang('en')">EN</button>
+    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-img-wrap"><img src="images/ImageDownloader_www.instagram.com_563612391_1504893567512064_8897564013967015856_n.jpg" alt="Wizualizacja eleganckiego wnętrza"></div>
+  <div class="hero-inner">
+    <div class="reveal-line"><p class="overline" data-pl="Studio wizualizacji 3D" data-en="3D Visualization Studio">Studio wizualizacji 3D</p></div>
+    <h1 class="display hero-title"><span class="reveal-line"><span data-pl="Wizualizacje wnętrz i domów" data-en="Interiors and houses visualized">Wizualizacje wnętrz i domów</span></span></h1>
+    <p class="hero-sub" data-pl="Pomagam pokazać pomysły, zanim powstaną" data-en="Helping ideas be seen before they are built">Pomagam pokazać pomysły, zanim powstaną</p>
+    <a href="#projects" class="btn"><span data-pl="Zobacz realizacje" data-en="See projects">Zobacz realizacje</span></a>
+  </div>
+  <div class="scroll-cue"><span data-pl="Przewiń" data-en="Scroll">Przewiń</span><i></i></div>
+</section>
+
+<section id="about" class="bg-2">
+  <div class="about-grid">
+    <div class="about-text">
+      <p class="overline" data-pl="O mnie" data-en="About">O mnie</p>
+      <h2 class="section-title" data-pl="O mnie" data-en="About">O mnie</h2>
+      <p class="blurred" data-pl="Tekst o mnie pojawi się wkrótce, opisując podejście do pracy nad wizualizacjami wnętrz i domów. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris." data-en="A short story about me is coming soon, describing the approach to interior and house visualization work. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud.">Tekst o mnie pojawi się wkrótce, opisując podejście do pracy nad wizualizacjami wnętrz i domów. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+    </div>
+    <div class="about-img"><img src="images/ImageDownloader_www.instagram.com_565803701_17843617791595357_8003007207761635387_n.jpg" alt="Detal wnętrza w ciepłej tonacji" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="sec-head">
+    <p class="overline anim" data-pl="Realizacje" data-en="Projects">Realizacje</p>
+    <h2 class="section-title anim" data-pl="Realizacje" data-en="Projects">Realizacje</h2>
+  </div>
+  <div class="proj-grid">
+    <div class="proj p1 anim" data-src="images/ImageDownloader_www.instagram.com_603711428_17854660656595357_3105044136014978511_n.jpg"><span class="num">01</span><img src="images/ImageDownloader_www.instagram.com_603711428_17854660656595357_3105044136014978511_n.jpg" alt="Wizualizacja salonu" loading="lazy"></div>
+    <div class="proj p2 anim" data-src="images/ImageDownloader_www.instagram.com_603952738_17854661196595357_2982209887079299958_n.jpg"><span class="num">02</span><img src="images/ImageDownloader_www.instagram.com_603952738_17854661196595357_2982209887079299958_n.jpg" alt="Wizualizacja wnętrza" loading="lazy"></div>
+    <div class="proj p3 anim" data-src="images/ImageDownloader_www.instagram.com_610555349_17856462012595357_3195986873748371146_n.jpg"><span class="num">03</span><img src="images/ImageDownloader_www.instagram.com_610555349_17856462012595357_3195986873748371146_n.jpg" alt="Wizualizacja przestrzeni mieszkalnej" loading="lazy"></div>
+    <div class="proj p4 anim" data-src="images/ImageDownloader_www.instagram.com_623049491_17859758661595357_1305418484408029142_n.jpg"><span class="num">04</span><img src="images/ImageDownloader_www.instagram.com_623049491_17859758661595357_1305418484408029142_n.jpg" alt="Wizualizacja domu" loading="lazy"></div>
+    <div class="proj p5 anim" data-src="images/ImageDownloader_www.instagram.com_671277255_17874737589595357_4929016499241451804_n.webp"><span class="num">05</span><img src="images/ImageDownloader_www.instagram.com_671277255_17874737589595357_4929016499241451804_n.webp" alt="Wizualizacja wnętrza panoramiczna" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="services" class="bg-2">
+  <div class="services">
+    <div class="sec-head" style="margin-bottom:clamp(2rem,5vw,3.5rem)">
+      <p class="overline anim" data-pl="Usługi" data-en="Services">Usługi</p>
+      <h2 class="section-title anim" data-pl="Usługi" data-en="Services">Usługi</h2>
+    </div>
+    <div class="service anim"><span class="s-num">01</span><span class="s-name" data-pl="Wizualizacje wnętrz" data-en="Interior visualization">Wizualizacje wnętrz</span></div>
+    <div class="service anim"><span class="s-num">02</span><span class="s-name" data-pl="Wizualizacje domów" data-en="House visualization">Wizualizacje domów</span></div>
+    <div class="service anim"><span class="s-num">03</span><span class="s-name" data-pl="Wsparcie dla projektantów" data-en="Support for designers">Wsparcie dla projektantów</span></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-wrap">
+    <p class="overline anim" data-pl="Kontakt" data-en="Contact">Kontakt</p>
+    <h2 class="section-title anim" data-pl="Kontakt" data-en="Contact">Kontakt</h2>
+    <form id="contactForm" novalidate>
+      <div class="field"><input type="text" data-pl-ph="Imię" data-en-ph="Name" placeholder="Imię"></div>
+      <div class="field"><input type="email" data-pl-ph="Email" data-en-ph="Email" placeholder="Email"></div>
+      <div class="field"><textarea rows="3" data-pl-ph="Wiadomość" data-en-ph="Message" placeholder="Wiadomość"></textarea></div>
+      <button type="submit" class="btn"><span data-pl="Wyślij" data-en="Send">Wyślij</span></button>
+      <p class="form-msg" id="formMsg" data-pl="Dziękuję, wiadomość wysłana" data-en="Thank you, message sent">Dziękuję, wiadomość wysłana</p>
+    </form>
+    <div class="contact-info">
+      <a class="email" href="mailto:ivannaambrozyak@gmail.com">ivannaambrozyak@gmail.com</a>
+      <div class="meta">
+        <a href="https://www.instagram.com/ivviz_ual" target="_blank" rel="noopener">Instagram</a>
+        <span class="blurred">+48 000 000 000</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="logo">ivviz_ual</span>
+  <span>© 2026</span>
+</footer>
+
+<div class="lb" id="lb">
+  <button class="lb-close" id="lbClose" aria-label="Zamknij">&times;</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Poprzedni">&#8249;</button>
+  <img src="" alt="Podgląd realizacji" id="lbImg">
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Następny">&#8250;</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+let lang='pl'
+function setLang(l){
+  lang=l
+  document.documentElement.lang=l
+  document.querySelectorAll('[data-pl]').forEach(el=>{el.textContent=el.getAttribute('data-'+l)})
+  document.querySelectorAll('[data-pl-ph]').forEach(el=>{el.setAttribute('placeholder',el.getAttribute('data-'+l+'-ph'))})
+  document.querySelectorAll('.lang-pl').forEach(b=>b.classList.toggle('active',l==='pl'))
+  document.querySelectorAll('.lang-en').forEach(b=>b.classList.toggle('active',l==='en'))
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  setLang('pl')
+
+  gsap.registerPlugin(ScrollTrigger)
+  const lenis=new Lenis({lerp:0.1,smoothWheel:true})
+  lenis.on('scroll',ScrollTrigger.update)
+  gsap.ticker.add(time=>{lenis.raf(time*1000)})
+  gsap.ticker.lagSmoothing(0)
+
+  const nav=document.getElementById('nav')
+  const onScroll=()=>nav.classList.toggle('scrolled',window.scrollY>40)
+  lenis.on('scroll',onScroll);onScroll()
+
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      const t=document.querySelector(a.getAttribute('href'))
+      if(t){e.preventDefault();lenis.scrollTo(t);closeMenu()}
+    })
+  })
+
+  const hamburger=document.getElementById('hamburger')
+  const navLinks=document.getElementById('navLinks')
+  function closeMenu(){hamburger.classList.remove('open');navLinks.classList.remove('open')}
+  hamburger.addEventListener('click',()=>{hamburger.classList.toggle('open');navLinks.classList.toggle('open')})
+
+  const tl=gsap.timeline({defaults:{ease:'power3.out'}})
+  tl.from('#hero .overline',{y:30,opacity:0,duration:.9,delay:.2})
+    .from('#hero .hero-title span',{y:60,opacity:0,duration:1.1},'-=.6')
+    .from('#hero .hero-sub',{y:30,opacity:0,duration:.9},'-=.7')
+    .from('#hero .btn',{y:30,opacity:0,duration:.8},'-=.6')
+    .from('.scroll-cue',{opacity:0,duration:.8},'-=.4')
+  gsap.fromTo('.hero-img-wrap img',{scale:1.06},{scale:1,duration:1.8,ease:'power2.out'})
+
+  const io=new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})
+  },{threshold:.15})
+  document.querySelectorAll('.anim').forEach(el=>io.observe(el))
+
+  if(window.innerWidth>768){
+    gsap.to('.hero-img-wrap img',{yPercent:12,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}})
+    document.querySelectorAll('.proj img').forEach(img=>{
+      gsap.fromTo(img,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})
+    })
+  }
+
+  const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg')
+  const projects=[...document.querySelectorAll('.proj')]
+  let current=0
+  function openLb(i){
+    current=i
+    lbImg.src=projects[i].dataset.src
+    lb.classList.add('open')
+    lenis.stop();document.body.style.overflow='hidden'
+  }
+  function closeLb(){lb.classList.remove('open');lenis.start();document.body.style.overflow=''}
+  function step(d){current=(current+d+projects.length)%projects.length;lbImg.src=projects[current].dataset.src}
+  projects.forEach((p,i)=>{
+    p.setAttribute('tabindex','0')
+    p.addEventListener('click',()=>openLb(i))
+    p.addEventListener('keydown',e=>{if(e.key==='Enter')openLb(i)})
+  })
+  document.getElementById('lbClose').addEventListener('click',closeLb)
+  document.getElementById('lbPrev').addEventListener('click',e=>{e.stopPropagation();step(-1)})
+  document.getElementById('lbNext').addEventListener('click',e=>{e.stopPropagation();step(1)})
+  lb.addEventListener('click',e=>{if(e.target===lb)closeLb()})
+  document.addEventListener('keydown',e=>{
+    if(!lb.classList.contains('open'))return
+    if(e.key==='Escape')closeLb()
+    if(e.key==='ArrowRight')step(1)
+    if(e.key==='ArrowLeft')step(-1)
+  })
+
+  const form=document.getElementById('contactForm'),msg=document.getElementById('formMsg')
+  form.addEventListener('submit',e=>{
+    e.preventDefault()
+    msg.classList.add('show')
+    form.querySelectorAll('input,textarea').forEach(f=>f.value='')
+    setTimeout(()=>msg.classList.remove('show'),4000)
+  })
+})
+</script>
+</body>
+</html>
