@@ -4,12 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ivviz_ual — Studio wizualizacji 3D</title>
+<meta name="description" content="ivviz_ual — Studio wizualizacji architektonicznych 3D. Wizualizacje wnętrz i domów dla projektantów i inwestorów.">
 <link rel="icon" href="logo.png">
 <meta property="og:image" content="logo.png">
 <meta property="og:title" content="ivviz_ual — Studio wizualizacji 3D">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Studio wizualizacji architektonicznych 3D. Wizualizacje wnętrz i domów.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="images/ImageDownloader_www.instagram.com_671277255_17874737589595357_4929016499241451804_n.webp" as="image" fetchpriority="high">
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" as="script">
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" as="script">
+<link rel="preload" href="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js" as="script">
 <style>
 :root{
   --bg:#F4EEE3;
@@ -102,7 +109,7 @@ section{padding:clamp(5rem,12vw,9rem) clamp(1.2rem,5vw,4rem)}
   display:flex;align-items:center;overflow:hidden;
 }
 .hero-img-wrap{position:absolute;inset:0;z-index:0;overflow:hidden}
-.hero-img-wrap img{width:100%;height:120%;object-fit:cover;will-change:transform}
+.hero-img-wrap img{width:100%;height:120%;object-fit:cover}
 .hero-img-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(244,238,227,.92) 0%,rgba(244,238,227,.6) 45%,rgba(244,238,227,.15) 100%)}
 .hero-inner{position:relative;z-index:2;padding:0 clamp(1.2rem,5vw,4rem);max-width:1100px}
 .hero-title{font-size:clamp(2.8rem,8vw,6.5rem);margin:1.2rem 0 1.6rem;max-width:14ch}
@@ -122,7 +129,7 @@ section{padding:clamp(5rem,12vw,9rem) clamp(1.2rem,5vw,4rem)}
 .sec-head{max-width:1300px;margin:0 auto clamp(2.5rem,6vw,4.5rem)}
 .proj-grid{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(1rem,2.5vw,2rem)}
 .proj{position:relative;overflow:hidden;cursor:pointer;background:var(--bg-2)}
-.proj img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.22,1,.36,1);will-change:transform}
+.proj img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.22,1,.36,1)}
 .proj::after{content:'';position:absolute;inset:0;background:var(--ink);opacity:0;transition:opacity .6s ease}
 .proj:hover img{transform:scale(1.04)}
 .proj:hover::after{opacity:.12}
@@ -153,9 +160,11 @@ form{text-align:left}
 }
 .field input::placeholder,.field textarea::placeholder{color:var(--ink-soft);opacity:.7}
 .field input:focus,.field textarea:focus{outline:none;border-bottom-color:var(--taupe)}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-bottom-color:#c0392b}
 form .btn{margin-top:.5rem}
 .form-msg{margin-top:1.4rem;color:var(--taupe);font-size:.95rem;opacity:0;transition:opacity .5s ease;letter-spacing:.05em}
 .form-msg.show{opacity:1}
+.form-msg.error{color:#c0392b}
 .contact-info{display:flex;flex-direction:column;gap:2.2rem;padding-top:.4rem}
 .contact-info .c-label{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--taupe);margin-bottom:.5rem}
 .contact-info .email{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:300;position:relative;display:inline-block}
@@ -204,13 +213,19 @@ footer .logo img{height:32px;width:auto}
   .hero-img-wrap img{height:100%}
   .lb-nav{width:48px;height:48px}
 }
+
+@media(prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important;animation-iteration-count:1 !important}
+  .scroll-cue i::after{animation:none}
+  .anim{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
 
 <nav id="nav">
   <a href="#hero" class="logo"><img src="logo.png" alt="ivviz_ual"></a>
-  <div class="nav-links" id="navLinks">
+  <div class="nav-links" id="navLinks" aria-hidden="true">
     <a href="#about" data-pl="O mnie" data-en="About">O mnie</a>
     <a href="#projects" data-pl="Realizacje" data-en="Projects">Realizacje</a>
     <a href="#services" data-pl="Usługi" data-en="Services">Usługi</a>
@@ -220,12 +235,12 @@ footer .logo img{height:32px;width:auto}
     <button class="lang-pl active" onclick="setLang('pl')">PL</button>
     <span>/</span>
     <button class="lang-en" onclick="setLang('en')">EN</button>
-    <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
 <section id="hero">
-  <div class="hero-img-wrap"><img src="images/ImageDownloader_www.instagram.com_671277255_17874737589595357_4929016499241451804_n.webp" alt="Wizualizacja eleganckiego wnętrza"></div>
+  <div class="hero-img-wrap"><img src="images/ImageDownloader_www.instagram.com_671277255_17874737589595357_4929016499241451804_n.webp" alt="Wizualizacja eleganckiego wnętrza" fetchpriority="high"></div>
   <div class="hero-inner">
     <div class="reveal-line"><p class="overline" data-pl="Studio wizualizacji 3D" data-en="3D Visualization Studio">Studio wizualizacji 3D</p></div>
     <h1 class="display hero-title"><span class="reveal-line"><span data-pl="Wizualizacje wnętrz i domów" data-en="Interiors and houses visualized">Wizualizacje wnętrz i domów</span></span></h1>
@@ -238,7 +253,7 @@ footer .logo img{height:32px;width:auto}
 <section id="about" class="bg-2">
   <div class="about-grid">
     <div class="about-text">
-      <p class="overline" data-pl="O mnie" data-en="About">O mnie</p>
+      <p class="overline" aria-hidden="true" data-pl="O mnie" data-en="About">O mnie</p>
       <h2 class="section-title" data-pl="O mnie" data-en="About">O mnie</h2>
       <p class="blurred" data-pl="Tekst o mnie pojawi się wkrótce, opisując podejście do pracy nad wizualizacjami wnętrz i domów. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris." data-en="A short story about me is coming soon, describing the approach to interior and house visualization work. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud.">Tekst o mnie pojawi się wkrótce, opisując podejście do pracy nad wizualizacjami wnętrz i domów. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
     </div>
@@ -248,22 +263,22 @@ footer .logo img{height:32px;width:auto}
 
 <section id="projects">
   <div class="sec-head">
-    <p class="overline anim" data-pl="Realizacje" data-en="Projects">Realizacje</p>
+    <p class="overline anim" aria-hidden="true" data-pl="Realizacje" data-en="Projects">Realizacje</p>
     <h2 class="section-title anim" data-pl="Realizacje" data-en="Projects">Realizacje</h2>
   </div>
   <div class="proj-grid">
-    <div class="proj p1 anim" data-src="images/ImageDownloader_www.instagram.com_603711428_17854660656595357_3105044136014978511_n.jpg"><span class="num">01</span><img src="images/ImageDownloader_www.instagram.com_603711428_17854660656595357_3105044136014978511_n.jpg" alt="Wizualizacja salonu" loading="lazy"></div>
-    <div class="proj p2 anim" data-src="images/ImageDownloader_www.instagram.com_603952738_17854661196595357_2982209887079299958_n.jpg"><span class="num">02</span><img src="images/ImageDownloader_www.instagram.com_603952738_17854661196595357_2982209887079299958_n.jpg" alt="Wizualizacja wnętrza" loading="lazy"></div>
-    <div class="proj p3 anim" data-src="images/ImageDownloader_www.instagram.com_610555349_17856462012595357_3195986873748371146_n.jpg"><span class="num">03</span><img src="images/ImageDownloader_www.instagram.com_610555349_17856462012595357_3195986873748371146_n.jpg" alt="Wizualizacja przestrzeni mieszkalnej" loading="lazy"></div>
-    <div class="proj p4 anim" data-src="images/ImageDownloader_www.instagram.com_623049491_17859758661595357_1305418484408029142_n.jpg"><span class="num">04</span><img src="images/ImageDownloader_www.instagram.com_623049491_17859758661595357_1305418484408029142_n.jpg" alt="Wizualizacja domu" loading="lazy"></div>
-    <div class="proj p5 anim" data-src="images/ImageDownloader_www.instagram.com_563612391_1504893567512064_8897564013967015856_n.jpg"><span class="num">05</span><img src="images/ImageDownloader_www.instagram.com_563612391_1504893567512064_8897564013967015856_n.jpg" alt="Wizualizacja wnętrza panoramiczna" loading="lazy"></div>
+    <div class="proj p1 anim" role="button" tabindex="0" data-src="images/ImageDownloader_www.instagram.com_603711428_17854660656595357_3105044136014978511_n.jpg"><span class="num">01</span><img src="images/ImageDownloader_www.instagram.com_603711428_17854660656595357_3105044136014978511_n.jpg" alt="Wizualizacja salonu" loading="lazy"></div>
+    <div class="proj p2 anim" role="button" tabindex="0" data-src="images/ImageDownloader_www.instagram.com_603952738_17854661196595357_2982209887079299958_n.jpg"><span class="num">02</span><img src="images/ImageDownloader_www.instagram.com_603952738_17854661196595357_2982209887079299958_n.jpg" alt="Wizualizacja wnętrza" loading="lazy"></div>
+    <div class="proj p3 anim" role="button" tabindex="0" data-src="images/ImageDownloader_www.instagram.com_610555349_17856462012595357_3195986873748371146_n.jpg"><span class="num">03</span><img src="images/ImageDownloader_www.instagram.com_610555349_17856462012595357_3195986873748371146_n.jpg" alt="Wizualizacja przestrzeni mieszkalnej" loading="lazy"></div>
+    <div class="proj p4 anim" role="button" tabindex="0" data-src="images/ImageDownloader_www.instagram.com_623049491_17859758661595357_1305418484408029142_n.jpg"><span class="num">04</span><img src="images/ImageDownloader_www.instagram.com_623049491_17859758661595357_1305418484408029142_n.jpg" alt="Wizualizacja domu" loading="lazy"></div>
+    <div class="proj p5 anim" role="button" tabindex="0" data-src="images/ImageDownloader_www.instagram.com_563612391_1504893567512064_8897564013967015856_n.jpg"><span class="num">05</span><img src="images/ImageDownloader_www.instagram.com_563612391_1504893567512064_8897564013967015856_n.jpg" alt="Wizualizacja wnętrza panoramiczna" loading="lazy"></div>
   </div>
 </section>
 
 <section id="services" class="bg-2">
   <div class="services">
     <div class="sec-head" style="margin-bottom:clamp(2rem,5vw,3.5rem)">
-      <p class="overline anim" data-pl="Usługi" data-en="Services">Usługi</p>
+      <p class="overline anim" aria-hidden="true" data-pl="Usługi" data-en="Services">Usługi</p>
       <h2 class="section-title anim" data-pl="Usługi" data-en="Services">Usługi</h2>
     </div>
     <div class="service anim"><span class="s-num">01</span><span class="s-name" data-pl="Wizualizacje wnętrz" data-en="Interior visualization">Wizualizacje wnętrz</span></div>
@@ -274,16 +289,16 @@ footer .logo img{height:32px;width:auto}
 
 <section id="contact">
   <div class="contact-wrap">
-    <p class="overline anim" data-pl="Kontakt" data-en="Contact">Kontakt</p>
+    <p class="overline anim" aria-hidden="true" data-pl="Kontakt" data-en="Contact">Kontakt</p>
     <h2 class="section-title anim" data-pl="Kontakt" data-en="Contact">Kontakt</h2>
     <div class="contact-grid">
       <div class="contact-left">
         <form id="contactForm" novalidate>
-          <div class="field"><input type="text" data-pl-ph="Imię" data-en-ph="Name" placeholder="Imię"></div>
-          <div class="field"><input type="email" data-pl-ph="Email" data-en-ph="Email" placeholder="Email"></div>
-          <div class="field"><textarea rows="3" data-pl-ph="Wiadomość" data-en-ph="Message" placeholder="Wiadomość"></textarea></div>
+          <div class="field"><input type="text" id="f-name" data-pl-ph="Imię" data-en-ph="Name" placeholder="Imię" autocomplete="given-name"></div>
+          <div class="field"><input type="email" id="f-email" data-pl-ph="Email" data-en-ph="Email" placeholder="Email" autocomplete="email"></div>
+          <div class="field"><textarea rows="3" id="f-msg" data-pl-ph="Wiadomość" data-en-ph="Message" placeholder="Wiadomość"></textarea></div>
           <button type="submit" class="btn"><span data-pl="Wyślij" data-en="Send">Wyślij</span></button>
-          <p class="form-msg" id="formMsg" data-pl="Dziękuję, wiadomość wysłana" data-en="Thank you, message sent">Dziękuję, wiadomość wysłana</p>
+          <p class="form-msg" id="formMsg" role="status" aria-live="polite" data-pl="Dziękuję, wiadomość wysłana" data-en="Thank you, message sent">Dziękuję, wiadomość wysłana</p>
         </form>
       </div>
       <div class="contact-info anim">
@@ -293,10 +308,10 @@ footer .logo img{height:32px;width:auto}
         </div>
         <div>
           <p class="c-label" data-pl="Obserwuj" data-en="Follow">Obserwuj</p>
-          <a class="ig-link" href="https://www.instagram.com/ivviz_ual" target="_blank" rel="noopener">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor" stroke="none"/></svg>
+          <a class="ig-link" href="https://www.instagram.com/ivviz_ual" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor" stroke="none"/></svg>
             <span data-pl="Otwórz Instagram" data-en="Open Instagram">Otwórz Instagram</span>
-            <span class="ig-arrow">→</span>
+            <span class="ig-arrow" aria-hidden="true">→</span>
           </a>
         </div>
       </div>
@@ -305,11 +320,11 @@ footer .logo img{height:32px;width:auto}
 </section>
 
 <footer>
-  <span class="logo"><img src="logo.png" alt="ivviz_ual"></span>
+  <span class="logo"><img src="logo.png" alt="ivviz_ual" width="80" height="32"></span>
   <span>© 2026</span>
 </footer>
 
-<div class="lb" id="lb">
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Podgląd realizacji">
   <button class="lb-close" id="lbClose" aria-label="Zamknij">&times;</button>
   <button class="lb-nav lb-prev" id="lbPrev" aria-label="Poprzedni">&#8249;</button>
   <img src="" alt="Podgląd realizacji" id="lbImg">
@@ -320,94 +335,175 @@ footer .logo img{height:32px;width:auto}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
 <script>
-let lang='pl'
+let lang = 'pl'
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 function setLang(l){
-  lang=l
-  document.documentElement.lang=l
-  document.querySelectorAll('[data-pl]').forEach(el=>{el.textContent=el.getAttribute('data-'+l)})
-  document.querySelectorAll('[data-pl-ph]').forEach(el=>{el.setAttribute('placeholder',el.getAttribute('data-'+l+'-ph'))})
-  document.querySelectorAll('.lang-pl').forEach(b=>b.classList.toggle('active',l==='pl'))
-  document.querySelectorAll('.lang-en').forEach(b=>b.classList.toggle('active',l==='en'))
+  lang = l
+  try{ localStorage.setItem('lang', l) }catch(e){}
+  document.documentElement.lang = l
+  document.querySelectorAll('[data-pl]').forEach(el => { el.textContent = el.getAttribute('data-' + l) })
+  document.querySelectorAll('[data-pl-ph]').forEach(el => { el.setAttribute('placeholder', el.getAttribute('data-' + l + '-ph')) })
+  document.querySelectorAll('.lang-pl').forEach(b => b.classList.toggle('active', l === 'pl'))
+  document.querySelectorAll('.lang-en').forEach(b => b.classList.toggle('active', l === 'en'))
 }
 
-document.addEventListener('DOMContentLoaded',()=>{
-  setLang('pl')
+document.addEventListener('DOMContentLoaded', () => {
+  const savedLang = (()=>{ try{ return localStorage.getItem('lang') }catch(e){ return null } })()
+  setLang(savedLang === 'en' ? 'en' : 'pl')
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   gsap.registerPlugin(ScrollTrigger)
-  const lenis=new Lenis({lerp:0.1,smoothWheel:true})
-  lenis.on('scroll',ScrollTrigger.update)
-  gsap.ticker.add(time=>{lenis.raf(time*1000)})
+
+  const lenis = new Lenis({ lerp: prefersReducedMotion ? 0.99 : 0.1, smoothWheel: !prefersReducedMotion })
+  lenis.on('scroll', ScrollTrigger.update)
+  gsap.ticker.add(time => { lenis.raf(time * 1000) })
   gsap.ticker.lagSmoothing(0)
 
-  const nav=document.getElementById('nav')
-  const onScroll=()=>nav.classList.toggle('scrolled',window.scrollY>40)
-  lenis.on('scroll',onScroll);onScroll()
+  const nav = document.getElementById('nav')
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40)
+  lenis.on('scroll', onScroll); onScroll()
 
-  document.querySelectorAll('a[href^="#"]').forEach(a=>{
-    a.addEventListener('click',e=>{
-      const t=document.querySelector(a.getAttribute('href'))
-      if(t){e.preventDefault();lenis.scrollTo(t);closeMenu()}
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'))
+      if(t){ e.preventDefault(); lenis.scrollTo(t); closeMenu() }
     })
   })
 
-  const hamburger=document.getElementById('hamburger')
-  const navLinks=document.getElementById('navLinks')
-  function closeMenu(){hamburger.classList.remove('open');navLinks.classList.remove('open')}
-  hamburger.addEventListener('click',()=>{hamburger.classList.toggle('open');navLinks.classList.toggle('open')})
+  const hamburger = document.getElementById('hamburger')
+  const navLinks = document.getElementById('navLinks')
 
-  const tl=gsap.timeline({defaults:{ease:'power3.out'}})
-  tl.from('#hero .overline',{y:30,opacity:0,duration:.9,delay:.2})
-    .from('#hero .hero-title span',{y:60,opacity:0,duration:1.1},'-=.6')
-    .from('#hero .hero-sub',{y:30,opacity:0,duration:.9},'-=.7')
-    .from('#hero .btn',{y:30,opacity:0,duration:.8},'-=.6')
-    .from('.scroll-cue',{opacity:0,duration:.8},'-=.4')
-  gsap.fromTo('.hero-img-wrap img',{scale:1.06},{scale:1,duration:1.8,ease:'power2.out'})
+  function closeMenu(){
+    hamburger.classList.remove('open')
+    navLinks.classList.remove('open')
+    hamburger.setAttribute('aria-expanded', 'false')
+    navLinks.setAttribute('aria-hidden', 'true')
+  }
 
-  const io=new IntersectionObserver((entries)=>{
-    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})
-  },{threshold:.15})
-  document.querySelectorAll('.anim').forEach(el=>io.observe(el))
+  hamburger.addEventListener('click', () => {
+    const isOpen = hamburger.classList.toggle('open')
+    navLinks.classList.toggle('open')
+    hamburger.setAttribute('aria-expanded', String(isOpen))
+    navLinks.setAttribute('aria-hidden', String(!isOpen))
+  })
 
-  if(window.innerWidth>768){
-    gsap.to('.hero-img-wrap img',{yPercent:12,ease:'none',scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}})
-    document.querySelectorAll('.proj img').forEach(img=>{
-      gsap.fromTo(img,{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:true}})
+  document.addEventListener('click', e => {
+    if(navLinks.classList.contains('open') && !navLinks.contains(e.target) && !hamburger.contains(e.target)){
+      closeMenu()
+    }
+  })
+
+  if(!prefersReducedMotion){
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+    tl.from('#hero .overline', { y: 30, opacity: 0, duration: .9, delay: .2 })
+      .from('#hero .hero-title span', { y: 60, opacity: 0, duration: 1.1 }, '-=.6')
+      .from('#hero .hero-sub', { y: 30, opacity: 0, duration: .9 }, '-=.7')
+      .from('#hero .btn', { y: 30, opacity: 0, duration: .8 }, '-=.6')
+      .from('.scroll-cue', { opacity: 0, duration: .8 }, '-=.4')
+    gsap.fromTo('.hero-img-wrap img', { scale: 1.06 }, { scale: 1, duration: 1.8, ease: 'power2.out' })
+  }
+
+  if(prefersReducedMotion){
+    document.querySelectorAll('.anim').forEach(el => el.classList.add('in'))
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => { if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target) } })
+    }, { threshold: .15 })
+    document.querySelectorAll('.anim').forEach(el => io.observe(el))
+  }
+
+  if(!prefersReducedMotion && window.innerWidth > 768){
+    gsap.to('.hero-img-wrap img', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } })
+    document.querySelectorAll('.proj img').forEach(img => {
+      gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true } })
     })
   }
 
-  const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg')
-  const projects=[...document.querySelectorAll('.proj')]
-  let current=0
+  const lb = document.getElementById('lb')
+  const lbImg = document.getElementById('lbImg')
+  const lbClose = document.getElementById('lbClose')
+  const projects = [...document.querySelectorAll('.proj')]
+  let current = 0
+  let lbTrigger = null
+
+  function lbKeydown(e){
+    if(e.key === 'Escape'){ closeLb(); return }
+    if(e.key === 'ArrowRight'){ step(1); return }
+    if(e.key === 'ArrowLeft'){ step(-1); return }
+    if(e.key === 'Tab'){
+      const focusable = [...lb.querySelectorAll('button')]
+      const first = focusable[0], last = focusable[focusable.length - 1]
+      if(e.shiftKey){
+        if(document.activeElement === first){ e.preventDefault(); last.focus() }
+      } else {
+        if(document.activeElement === last){ e.preventDefault(); first.focus() }
+      }
+    }
+  }
+
   function openLb(i){
-    current=i
-    lbImg.src=projects[i].dataset.src
+    current = i
+    lbTrigger = document.activeElement
+    lbImg.src = projects[i].dataset.src
     lb.classList.add('open')
-    lenis.stop();document.body.style.overflow='hidden'
+    lenis.stop()
+    document.body.style.overflow = 'hidden'
+    lb.addEventListener('keydown', lbKeydown)
+    lbClose.focus()
   }
-  function closeLb(){lb.classList.remove('open');lenis.start();document.body.style.overflow=''}
-  function step(d){current=(current+d+projects.length)%projects.length;lbImg.src=projects[current].dataset.src}
-  projects.forEach((p,i)=>{
-    p.setAttribute('tabindex','0')
-    p.addEventListener('click',()=>openLb(i))
-    p.addEventListener('keydown',e=>{if(e.key==='Enter')openLb(i)})
-  })
-  document.getElementById('lbClose').addEventListener('click',closeLb)
-  document.getElementById('lbPrev').addEventListener('click',e=>{e.stopPropagation();step(-1)})
-  document.getElementById('lbNext').addEventListener('click',e=>{e.stopPropagation();step(1)})
-  lb.addEventListener('click',e=>{if(e.target===lb)closeLb()})
-  document.addEventListener('keydown',e=>{
-    if(!lb.classList.contains('open'))return
-    if(e.key==='Escape')closeLb()
-    if(e.key==='ArrowRight')step(1)
-    if(e.key==='ArrowLeft')step(-1)
+
+  function closeLb(){
+    lb.classList.remove('open')
+    lenis.start()
+    document.body.style.overflow = ''
+    lb.removeEventListener('keydown', lbKeydown)
+    if(lbTrigger) lbTrigger.focus()
+  }
+
+  function step(d){ current = (current + d + projects.length) % projects.length; lbImg.src = projects[current].dataset.src }
+
+  projects.forEach((p, i) => {
+    p.addEventListener('click', () => openLb(i))
+    p.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openLb(i) } })
   })
 
-  const form=document.getElementById('contactForm'),msg=document.getElementById('formMsg')
-  form.addEventListener('submit',e=>{
+  lbClose.addEventListener('click', closeLb)
+  document.getElementById('lbPrev').addEventListener('click', e => { e.stopPropagation(); step(-1) })
+  document.getElementById('lbNext').addEventListener('click', e => { e.stopPropagation(); step(1) })
+  lb.addEventListener('click', e => { if(e.target === lb) closeLb() })
+
+  const form = document.getElementById('contactForm')
+  const msg = document.getElementById('formMsg')
+  const nameEl = document.getElementById('f-name')
+  const emailEl = document.getElementById('f-email')
+  const msgEl = document.getElementById('f-msg')
+
+  function validateField(el, valid){
+    el.setAttribute('aria-invalid', valid ? 'false' : 'true')
+    return valid
+  }
+
+  form.addEventListener('submit', e => {
     e.preventDefault()
+    const nameOk = validateField(nameEl, nameEl.value.trim().length > 0)
+    const emailOk = validateField(emailEl, EMAIL_RE.test(emailEl.value.trim()))
+    const msgOk = validateField(msgEl, msgEl.value.trim().length > 0)
+
+    if(!nameOk || !emailOk || !msgOk){
+      const firstInvalid = form.querySelector('[aria-invalid="true"]')
+      if(firstInvalid) firstInvalid.focus()
+      return
+    }
+
+    msg.classList.remove('error')
     msg.classList.add('show')
-    form.querySelectorAll('input,textarea').forEach(f=>f.value='')
-    setTimeout(()=>msg.classList.remove('show'),4000)
+    form.querySelectorAll('input,textarea').forEach(f => {
+      f.value = ''
+      f.removeAttribute('aria-invalid')
+    })
+    setTimeout(() => msg.classList.remove('show'), 4000)
   })
 })
 </script>
